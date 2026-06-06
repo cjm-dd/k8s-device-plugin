@@ -193,7 +193,7 @@ func (d *Daemon) PipeDir() string {
 }
 
 func (d *Daemon) ShmDir() string {
-	return "/dev/shm"
+	return d.root.ShmDir(d.rm.Resource())
 }
 
 func (d *Daemon) startedFile() string {
