@@ -60,6 +60,7 @@ type CommandLineFlags struct {
 	MigStrategy             *string                 `json:"migStrategy"                yaml:"migStrategy"`
 	FailOnInitError         *bool                   `json:"failOnInitError"            yaml:"failOnInitError"`
 	MpsRoot                 *string                 `json:"mpsRoot,omitempty"          yaml:"mpsRoot,omitempty"`
+	MpsDisableShmInjection  *bool                   `json:"mpsDisableShmInjection,omitempty" yaml:"mpsDisableShmInjection,omitempty"`
 	NvidiaDriverRoot        *string                 `json:"nvidiaDriverRoot,omitempty" yaml:"nvidiaDriverRoot,omitempty"`
 	NvidiaDevRoot           *string                 `json:"nvidiaDevRoot,omitempty"    yaml:"nvidiaDevRoot,omitempty"`
 	GDRCopyEnabled          *bool                   `json:"gdrcopyEnabled"             yaml:"gdrcopyEnabled"`
@@ -125,6 +126,8 @@ func (f *Flags) UpdateFromCLIFlags(c *cli.Context, flags []cli.Flag) {
 				updateFromCLIFlag(&f.FailOnInitError, c, n)
 			case "mps-root":
 				updateFromCLIFlag(&f.MpsRoot, c, n)
+			case "mps-disable-shm-injection":
+				updateFromCLIFlag(&f.MpsDisableShmInjection, c, n)
 			case "driver-root", "nvidia-driver-root":
 				updateFromCLIFlag(&f.NvidiaDriverRoot, c, n)
 			case "dev-root", "nvidia-dev-root":

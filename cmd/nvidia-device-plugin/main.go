@@ -145,6 +145,12 @@ func main() {
 			Usage:   "the path on the host where MPS-specific mounts and files are created by the MPS control daemon manager",
 			EnvVars: []string{"MPS_ROOT"},
 		},
+		&cli.BoolFlag{
+			Name:    "mps-disable-shm-injection",
+			Value:   false,
+			Usage:   "disable injection of the /dev/shm MPS shared memory mount into containers allocated MPS devices",
+			EnvVars: []string{"MPS_DISABLE_SHM_INJECTION"},
+		},
 		&cli.StringFlag{
 			Name:    "device-discovery-strategy",
 			Value:   "auto",

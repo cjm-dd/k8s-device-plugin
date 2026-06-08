@@ -29,10 +29,11 @@ import (
 )
 
 type mpsOptions struct {
-	enabled      bool
-	resourceName spec.ResourceName
-	daemon       *mps.Daemon
-	hostRoot     mps.Root
+	enabled              bool
+	resourceName         spec.ResourceName
+	daemon               *mps.Daemon
+	hostRoot             mps.Root
+	disableShmInjection  bool
 }
 
 // getMPSOptions returns the MPS options specified for the resource manager.
@@ -49,11 +50,13 @@ func (o *options) getMPSOptions(resourceManager rm.ResourceManager) (mpsOptions,
 		}
 	}
 
+	disableShmInjection := o.config.Flags.MpsDisableShmInjection != nil && *o.config.Flags.MpsDisableShmInjection
 	m := mpsOptions{
-		enabled:      true,
-		resourceName: resourceManager.Resource(),
-		daemon:       mps.NewDaemon(resourceManager, mps.ContainerRoot),
-		hostRoot:     mps.Root(*o.config.Flags.MpsRoot),
+		enabled:             true,
+		resourceName:        resourceManager.Resource(),
+		daemon:              mps.NewDaemon(resourceManager, mps.ContainerRoot),
+		hostRoot:            mps.Root(*o.config.Flags.MpsRoot),
+		disableShmInjection: disableShmInjection,
 	}
 	return m, nil
 }
@@ -78,14 +81,17 @@ func (m *mpsOptions) updateReponse(response *pluginapi.ContainerAllocateResponse
 	// TODO: We should check that the deviceIDs are shared using MPS.
 	response.Envs["CUDA_MPS_PIPE_DIRECTORY"] = m.daemon.PipeDir()
 
-	response.Mounts = append(response.Mounts,
-		&pluginapi.Mount{
+	mounts := []*pluginapi.Mount{
+		{
 			ContainerPath: m.daemon.PipeDir(),
 			HostPath:      m.hostRoot.PipeDir(m.resourceName),
 		},
-		&pluginapi.Mount{
+	}
+	if !m.disableShmInjection {
+		mounts = append(mounts, &pluginapi.Mount{
 			ContainerPath: m.daemon.ShmDir(),
 			HostPath:      m.hostRoot.ShmDir(m.resourceName),
-		},
-	)
+		})
+	}
+	response.Mounts = append(response.Mounts, mounts...)
 }
